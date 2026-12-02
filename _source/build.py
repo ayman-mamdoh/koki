@@ -152,7 +152,7 @@ os.makedirs('out',exist_ok=True)
 
 # ---- pin the self-evaluation meeting card first + bigger photo (page JS, survives weekly news.json updates)
 _a='}).then(function(list){\n box.innerHTML=list.map(function(p,k){'
-_b='}).then(function(list){\n for(var q=0;q<list.length;q++){if(list[q].title.indexOf("المشيخي")>-1&&list[q].title.indexOf("التقويم الذاتي")>-1){var pp=list.splice(q,1)[0];pp._pin=true;list.unshift(pp);break;}}\n box.innerHTML=list.map(function(p,k){'
+_b='}).then(function(list){\n var rk=function(p){var t=(p.title||"")+" "+(p.text||"").slice(0,220);if(/المشيخي/.test(t)||(/مدير المدرسة/.test(t)&&!/بحضور\\s+(الفاضل\\s+)?(الأستاذ\\s+)?مدير المدرسة/.test(t)))return 0;if(/الوزيرة|الوزير|معالي/.test(t))return 1;if(/المديرة العامة|المدير العام|مدير عام|مديرة عامة/.test(t))return 2;return 3;};\n list.forEach(function(p,i){p._r=rk(p);p._i=i;});\n list.sort(function(a,b){if(a._r!==b._r)return a._r-b._r;if(a._r<3){return a.id<b.id?1:(a.id>b.id?-1:a._i-b._i);}return a._i-b._i;});\n if(list.length&&list[0]._r===0)list[0]._pin=true;\n box.innerHTML=list.map(function(p,k){'
 assert out.count(_a)==1
 out=out.replace(_a,_b)
 _c='class="news-th w-full h-56 object-cover cursor-pointer">\''
