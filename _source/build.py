@@ -31,7 +31,7 @@ head=head.replace("video { outline: none; }","""video { outline: none; }
 
 # ---- header
 def nav(href,key,ar): return f'<a href="{href}" class="nav-link hover:text-khareef-300 transition" data-key="{key}">{ar}</a>'
-NAV=[('#about','n_about','عن المدرسة'),('#curriculum','n_academics','الأكاديمي'),('#school-news','n_news','الأخبار'),('#english-dept','n_english','قسم الإنجليزي'),('#excellence','n_excellence','التميّز'),('#dhofar','n_dhofar','ظفار وصلالة'),('#games-hub','n_life','الحياة الطلابية'),('#portals-hub','n_resources','المصادر')]
+NAV=[('#school-news','n_news','الأخبار'),('#about','n_about','عن المدرسة'),('#curriculum','n_academics','الأكاديمي'),('#english-dept','n_english','قسم الإنجليزي'),('#excellence','n_excellence','التميّز'),('#dhofar','n_dhofar','ظفار وصلالة'),('#games-hub','n_life','الحياة الطلابية'),('#portals-hub','n_resources','المصادر')]
 topbar='''<aside class="bg-khareef-950 border-b border-khareef-500/30 px-4 py-2 text-xs"><div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
 <div class="flex items-center gap-3 text-slate-300"><span class="px-2.5 py-0.5 rounded-full bg-khareef-500/15 text-khareef-300 font-bold border border-khareef-500/40 flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap"></i> <span data-key="top_country">سلطنة عُمان</span> • <span data-key="top_ministry">وزارة التعليم</span></span><span class="hidden sm:inline" data-key="top_location">المديرية العامة للتعليم بمحافظة ظفار • ولاية صلالة</span></div>
 <div class="flex items-center gap-4"><a href="https://x.com/EduGovDhf8101" target="_blank" rel="noopener noreferrer" class="text-gold-400 hover:text-white transition flex items-center gap-1.5 font-bold"><i class="fa-brands fa-x-twitter"></i> <span>@EduGovDhf8101</span></a><span class="text-slate-600">|</span>
@@ -119,7 +119,7 @@ footer=f'''<footer class="bg-khareef-950 border-t-4 border-khareef-500 text-slat
 <div class="border-t border-khareef-500/20 py-4 text-center text-[11px] text-slate-500"><p data-key="footer_rights">جميع الحقوق محفوظة © 2026 مدرسة ظفار للبنين (11-12) • صلالة، محافظة ظفار، سلطنة عُمان</p></div></footer>'''
 
 # ---- assemble
-main='<main class="flex-grow">'+'\n'.join([hero,quick,about,blocks['curriculum'],blocks['school-news'],blocks['english-dept'],excellence,dhofar,blocks['games-hub'],blocks['video-hub'],blocks['portals-hub'],blocks['feed-posts']])+'</main>'
+main='<main class="flex-grow">'+'\n'.join([hero,blocks['school-news'],quick,about,blocks['curriculum'],blocks['english-dept'],excellence,dhofar,blocks['games-hub'],blocks['video-hub'],blocks['portals-hub'],blocks['feed-posts']])+'</main>'
 out=head+topbar+header+main+modals+footer+rest
 # translations
 en_new={'n_about':'About','n_academics':'Academics','n_english':'English Dept.','n_news':'News','n_excellence':'Excellence','n_dhofar':'Dhofar & Salalah','n_life':'Student Life','n_resources':'Resources',
@@ -149,5 +149,14 @@ if preview:
     out=out.replace('</body>','<script>document.querySelectorAll(\'a[href^="#"]\').forEach(a=>{a.href=location.pathname+a.getAttribute("href")});</script>\n</body>')
     out=out.replace('<title>','<title>[معاينة] ',1)
 os.makedirs('out',exist_ok=True)
+
+# ---- pin the self-evaluation meeting card first + bigger photo (page JS, survives weekly news.json updates)
+_a='}).then(function(list){\n box.innerHTML=list.map(function(p,k){'
+_b='}).then(function(list){\n for(var q=0;q<list.length;q++){if(list[q].title.indexOf("المشيخي")>-1&&list[q].title.indexOf("التقويم الذاتي")>-1){var pp=list.splice(q,1)[0];pp._pin=true;list.unshift(pp);break;}}\n box.innerHTML=list.map(function(p,k){'
+assert out.count(_a)==1
+out=out.replace(_a,_b)
+_c='class="news-th w-full h-56 object-cover cursor-pointer">\''
+assert out.count(_c)==1
+out=out.replace(_c,'class="news-th w-full \'+(p._pin?"h-80 md:h-[26rem]":"h-56")+\' object-cover cursor-pointer">\'')
 open('out/index.html','w',encoding='utf-8').write(out)
 print(len(out))
