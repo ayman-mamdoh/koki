@@ -158,5 +158,9 @@ out=out.replace(_a,_b)
 _c='class="news-th w-full h-56 object-cover cursor-pointer">\''
 assert out.count(_c)==1
 out=out.replace(_c,'class="news-th w-full \'+(p._pin?"h-80 md:h-[26rem]":"h-56")+\' object-cover cursor-pointer">\'')
+# ---- faces: top-weighted crop for photos of people (works for any new news photo)
+_css='<style id="face-crop">img.object-cover:not([src^="dhofar/"]){object-position:50% 12%}.news-th{object-position:50% 12%}img.news-th.w-full{height:auto!important;max-height:30rem;object-fit:contain!important;background:#071426}</style>'
+assert out.count('</head>')==1
+out=out.replace('</head>',_css+'</head>')
 open('out/index.html','w',encoding='utf-8').write(out)
 print(len(out))
