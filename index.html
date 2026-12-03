@@ -150,7 +150,7 @@ var box=document.getElementById("news-cards");
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
 fetch("news/news.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(list){
- var rk=function(p){var t=(p.title||"")+" "+(p.text||"").slice(0,220);if(/المشيخي/.test(t)||(/مدير المدرسة/.test(t)&&!/بحضور\s+(الفاضل\s+)?(الأستاذ\s+)?مدير المدرسة/.test(t)))return 0;if(/الوزيرة|الوزير|معالي/.test(t))return 1;if(/المديرة العامة|المدير العام|مدير عام|مديرة عامة/.test(t))return 2;return 3;};
+ var rk=function(p){var t=(p.title||"")+" "+(p.text||"").slice(0,220);if(/خالد\s+(\S+\s+)?المشيخي/.test(t)||(/مدير المدرسة/.test(t)&&!/بحضور\s+(الفاضل\s+)?(الأستاذ\s+)?مدير المدرسة/.test(t)))return 0;if(/الوزيرة|الوزير|معالي/.test(t))return 1;if(/المديرة العامة|المدير العام|مدير عام|مديرة عامة/.test(t))return 2;return 3;};
  list.forEach(function(p,i){p._r=rk(p);p._i=i;});
  list.sort(function(a,b){if(a._r!==b._r)return a._r-b._r;if(a._r<3){return a.id<b.id?1:(a.id>b.id?-1:a._i-b._i);}return a._i-b._i;});
  if(list.length&&list[0]._r===0)list[0]._pin=true;
