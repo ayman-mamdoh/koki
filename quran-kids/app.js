@@ -13,7 +13,7 @@ const state = {
   reciter: localStorage.getItem('qk.reciter') || 'alafasy',
   speed: parseFloat(localStorage.getItem('qk.speed') || '1'),
   repeat: parseInt(localStorage.getItem('qk.repeat') || '2', 10),
-  gapSec: parseInt(localStorage.getItem('qk.gap') || '4', 10),
+  gapSec: parseInt(localStorage.getItem('qk.gap') || '3', 10),
   trace: { byWord: true, wi: 0, color: '#2e7d32', width: 16, erasing: false },
   done: JSON.parse(localStorage.getItem('qk.done') || '{}'),
   last: parseInt(localStorage.getItem('qk.last') || '0', 10)
@@ -36,6 +36,19 @@ function toast(msg, ms = 1800) {
   toast._t = setTimeout(() => t.classList.add('hidden'), ms);
 }
 function esc(s) { return (s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function ayahCount(n) {
+  if (n === 1) return 'آية واحدة';
+  if (n === 2) return 'آيتان';
+  if (n >= 3 && n <= 10) return n + ' آيات';
+  return n + ' آية';
+}
+function short(t, max = 240) {
+  if (!t) return '';
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const dot = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('،'));
+  return (dot > max * 0.55 ? cut.slice(0, dot + 1) : cut) + ' …';
+}
 
 /* ---------------- رسوم كارتونية ---------------- */
 const ICONS = {
@@ -92,7 +105,7 @@ function renderHome() {
         ${state.done[s.n] ? '<div class="done">تم ⭐</div>' : ''}
         <div class="ic">${iconFor(s.n)}</div>
         <div class="nm">${esc(s.name)}</div>
-        <div class="sub">${s.ayahs.length} ${s.ayahs.length === 1 ? 'آية' : 'آيات'}</div>
+        <div class="sub">${ayahCount(s.ayahs.length)}</div>
       </div>`).join('')}
   </div>
   <p class="foot">
@@ -172,7 +185,7 @@ function readHTML() {
         <button class="play" data-play="${a.i}">🔊 استمع</button>
       </div>
       <div class="txt">${a.w.map((w, i) =>
-        `<span class="word ${w.m ? 'glossed' : ''}" data-w="${i}" data-ayah="${a.i}">${esc(w.t)}</span>`).join(' ')}</div>
+        `<span class="word" data-w="${i}" data-ayah="${a.i}">${esc(w.t)}</span>`).join(' ')}</div>
     </div>`).join('') +
     `<p class="hint">اضغط على أي كلمة لتعرف معناها 💡</p>`;
 }
@@ -238,16 +251,26 @@ function writeHTML() {
 /* ---------- معاني ---------- */
 function meanHTML() {
   const s = state.surah;
-  return basmalaHTML() + s.ayahs.map(a => `
+  return basmalaHTML() + s.ayahs.map(a => {
+    // اجمع الكلمات التي لها نفس المعنى (مثل: بسم الله)
+    const groups = [];
+    a.w.forEach(w => {
+      if (!w.m) return;
+      const last = groups[groups.length - 1];
+      if (last && last.m === w.m) last.t.push(w.t);
+      else groups.push({ m: w.m, t: [w.t] });
+    });
+    return `
     <div class="mgroup">الآية ${a.i}</div>
-    ${a.w.filter(w => w.m).map(w => `
+    ${groups.map(g => `
       <div class="mrow">
-        <div class="mw">${esc(w.t)}</div>
-        <div class="mm">${esc(w.m)}</div>
+        <div class="mw">${g.t.map(esc).join(' ')}</div>
+        <div class="mm">${esc(g.m)}</div>
       </div>`).join('')}
     ${a.taf ? `<div class="mrow" style="background:#f4fbff">
-        <div class="mm"><b>معنى الآية:</b> ${esc(a.taf)}</div></div>` : ''}
-  `).join('');
+        <div class="mm"><b>معنى الآية:</b> ${esc(short(a.taf, 320))}</div></div>` : ''}
+  `;
+  }).join('');
 }
 
 /* ---------------- ربط الأحداث ---------------- */
@@ -308,7 +331,7 @@ function showWord(a, wi) {
     <h3>معنى الكلمة</h3>
     <div class="bigword">${esc(w.t)}</div>
     <div class="meaning">${w.m ? esc(w.m) : 'اسأل معلّمك عن معناها 🌟'}</div>
-    ${a.taf ? `<div class="note"><b>معنى الآية:</b> ${esc(a.taf)}</div>` : ''}
+    ${a.taf ? `<div class="note"><b>معنى الآية:</b> ${esc(short(a.taf, 300))}</div>` : ''}
     <div class="tools" style="margin-top:16px">
       <button class="bigbtn small" id="hearAyah">🔊 اسمع الآية</button>
     </div>`;
@@ -505,11 +528,11 @@ function initTrace() {
     const byWord = state.trace.byWord;
     if (byWord) {
       const item = all[Math.min(state.trace.wi, all.length - 1)];
-      guide.style.fontSize = 'clamp(44px,15vw,84px)';
+      guide.style.fontSize = 'clamp(52px,17vw,96px)';
       guide.textContent = item.w.t;
       $('#traceInfo').textContent = `اكتب كلمة: ${item.w.t}  (${state.trace.wi + 1} من ${all.length})`;
     } else {
-      guide.style.fontSize = 'clamp(24px,7vw,40px)';
+      guide.style.fontSize = 'clamp(26px,7.6vw,44px)';
       const a = s.ayahs[Math.min(state.trace.wi, s.ayahs.length - 1)];
       guide.textContent = a.text;
       $('#traceInfo').textContent = `اكتب الآية ${a.i} من ${s.ayahs.length}`;
@@ -646,4 +669,5 @@ async function boot() {
     navigator.serviceWorker.register('sw.js').catch(() => { });
   }
 }
+window.__qk = { audio, state };
 boot();

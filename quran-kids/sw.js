@@ -1,8 +1,8 @@
-const SHELL = 'qk-shell-v1';
+const SHELL = 'qk-shell-v2';
 const AUDIO = 'qk-audio-v1';
 const CORE = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
-  'data/quran.json', 'fonts/amiri-quran.woff2', 'fonts/baloo-ar.woff2',
+  'data/quran.json', 'fonts/amiri-quran.ttf', 'fonts/baloo-ar.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];
 
