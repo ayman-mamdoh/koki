@@ -670,7 +670,7 @@ async function boot() {
   }
   renderHome();
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => { });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
   }
 }
 window.__qk = { audio, state };

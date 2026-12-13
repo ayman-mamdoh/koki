@@ -1,4 +1,4 @@
-const SHELL = 'qk-shell-v4';
+const SHELL = 'qk-shell-v5';
 const AUDIO = 'qk-audio-v1';
 const CORE = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
@@ -48,6 +48,8 @@ self.addEventListener('fetch', e => {
   }
 
   if (url.origin !== location.origin) return;
+  // لا نتدخل في طلب ملف العامل نفسه حتى تصل التحديثات
+  if (url.pathname.endsWith('/sw.js')) return;
 
   // الشبكة أولًا حتى تصل التحديثات، والكاش عند انقطاع الإنترنت
   e.respondWith((async () => {
