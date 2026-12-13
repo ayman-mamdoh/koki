@@ -1,4 +1,4 @@
-const SHELL = 'qk-shell-v3';
+const SHELL = 'qk-shell-v4';
 const AUDIO = 'qk-audio-v1';
 const CORE = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
@@ -35,7 +35,10 @@ self.addEventListener('fetch', e => {
       if (hit) return hit;
       try {
         const res = await fetch(req);
-        if (res && (res.ok || res.type === 'opaque')) cache.put(req.url, res.clone());
+        // الردود الجزئية (206) لا تُحفظ في الكاش؛ نحفظ النسخة الكاملة فقط
+        if (res && (res.status === 200 || res.type === 'opaque')) {
+          try { await cache.put(req.url, res.clone()); } catch (e) { }
+        }
         return res;
       } catch (err) {
         return new Response('', { status: 504 });

@@ -365,11 +365,15 @@ function playSingle(globalAyah) {
   return audio.play().catch(() => toast('تعذّر تشغيل الصوت، تحقق من الاتصال'));
 }
 
-function playOnce(globalAyah) {
+function playOnce(globalAyah, retried) {
   return new Promise(resolve => {
     const done = () => { audio.onended = null; audio.onerror = null; resolve(); };
     audio.onended = done;
-    audio.onerror = () => { toast('الصوت غير متاح الآن'); done(); };
+    audio.onerror = () => {
+      if (!retried) { setTimeout(() => { playOnce(globalAyah, true).then(resolve); }, 400); return; }
+      toast('الصوت غير متاح الآن');
+      done();
+    };
     audio.src = audioUrl(globalAyah);
     audio.playbackRate = state.speed;
     audio.play().catch(() => done());
