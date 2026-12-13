@@ -1,4 +1,4 @@
-const SHELL = 'qk-shell-v2';
+const SHELL = 'qk-shell-v3';
 const AUDIO = 'qk-audio-v1';
 const CORE = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
@@ -46,13 +46,16 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
+  // الشبكة أولًا حتى تصل التحديثات، والكاش عند انقطاع الإنترنت
   e.respondWith((async () => {
     const cache = await caches.open(SHELL);
-    const hit = await cache.match(req);
-    const net = fetch(req).then(res => {
+    try {
+      const res = await fetch(req);
       if (res && res.ok) cache.put(req, res.clone());
       return res;
-    }).catch(() => null);
-    return hit || (await net) || new Response('غير متاح بدون إنترنت', { status: 504 });
+    } catch (err) {
+      const hit = await cache.match(req);
+      return hit || new Response('غير متاح بدون إنترنت', { status: 504, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    }
   })());
 });
