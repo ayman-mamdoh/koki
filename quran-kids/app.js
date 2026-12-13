@@ -532,11 +532,11 @@ function initTrace() {
     const byWord = state.trace.byWord;
     if (byWord) {
       const item = all[Math.min(state.trace.wi, all.length - 1)];
-      guide.style.fontSize = 'clamp(52px,17vw,96px)';
+      guide.style.fontSize = 'clamp(96px,26vw,170px)';
       guide.textContent = item.w.t;
       $('#traceInfo').textContent = `اكتب كلمة: ${item.w.t}  (${state.trace.wi + 1} من ${all.length})`;
     } else {
-      guide.style.fontSize = 'clamp(26px,7.6vw,44px)';
+      guide.style.fontSize = 'clamp(32px,9vw,56px)';
       const a = s.ayahs[Math.min(state.trace.wi, s.ayahs.length - 1)];
       guide.textContent = a.text;
       $('#traceInfo').textContent = `اكتب الآية ${a.i} من ${s.ayahs.length}`;
