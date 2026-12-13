@@ -1,0 +1,42 @@
+name: Move quran-kids out
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Delete quran-kids and update homepage link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          grep -n "quran-kids" index.html || echo "NO_LINK_IN_INDEX"
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8', errors='ignore')
+          if 'quran-kids' in s:
+              s = s.replace('https://ayman-mamdoh.github.io/koki/quran-kids/', 'https://ayman-mamdoh.github.io/quran-kids/')
+              s = s.replace('/koki/quran-kids/', 'https://ayman-mamdoh.github.io/quran-kids/')
+              s = s.replace('href="quran-kids/"', 'href="https://ayman-mamdoh.github.io/quran-kids/"')
+              s = s.replace("href='quran-kids/'", "href='https://ayman-mamdoh.github.io/quran-kids/'")
+              s = s.replace('href="./quran-kids/"', 'href="https://ayman-mamdoh.github.io/quran-kids/"')
+              p.write_text(s, encoding='utf-8')
+              print('INDEX_UPDATED')
+          else:
+              print('INDEX_UNTOUCHED')
+          PY
+          git rm -r quran-kids
+          git rm .github/workflows/move-out.yml
+          git config user.name "ayman-mamdoh"
+          git config user.email "ayman-mamdoh@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Move app to its own repo ayman-mamdoh/quran-kids"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:master
