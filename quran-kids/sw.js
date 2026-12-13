@@ -1,4 +1,4 @@
-const SHELL = 'qk-shell-v5';
+const SHELL = 'qk-shell-v6';
 const AUDIO = 'qk-audio-v1';
 const CORE = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
@@ -27,26 +27,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // تلاوة: من الكاش أولًا (حتى تعمل بدون إنترنت بعد التحميل)
-  if (url.hostname === 'cdn.islamic.network') {
-    e.respondWith((async () => {
-      const cache = await caches.open(AUDIO);
-      const hit = await cache.match(req.url);
-      if (hit) return hit;
-      try {
-        const res = await fetch(req);
-        // الردود الجزئية (206) لا تُحفظ في الكاش؛ نحفظ النسخة الكاملة فقط
-        if (res && (res.status === 200 || res.type === 'opaque')) {
-          try { await cache.put(req.url, res.clone()); } catch (e) { }
-        }
-        return res;
-      } catch (err) {
-        return new Response('', { status: 504 });
-      }
-    })());
-    return;
-  }
-
+  // التلاوة تُترك للمتصفح مباشرة (طلبات المدى لا تعمل عبر العامل)
   if (url.origin !== location.origin) return;
   // لا نتدخل في طلب ملف العامل نفسه حتى تصل التحديثات
   if (url.pathname.endsWith('/sw.js')) return;
